@@ -1,10 +1,105 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="refresh" content="0;url=dist/index.html">
-  <title>Aracne · Apulia Trip Planner</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfaf5">
+<meta name="referrer" content="no-referrer">
+<title>My Apulia Trip — Visiter, jouer, investir dans les Pouilles</title>
+<meta name="description" content="Organisez un voyage dans les Pouilles, découvrez le Salento en jouant ou calculez le budget d’un achat immobilier.">
+<script>
+/* An invitation should always reach the original planner, including on an old root link. */
+(function(){
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (['trip','beta','key','book','journal','join','workspace'].some(k=>fragment.has(k))){
+    location.replace('./dist/index.html'+location.search+location.hash);
+  }
+})();
+</script>
+<link rel="preload" as="image" href="accueil/puglia.webp">
+<link rel="icon" href="dist/icons/apple-touch-icon-v4.png">
+<link rel="stylesheet" href="accueil/portail.css">
+<script src="accueil/portail.js" defer></script>
 </head>
-<body><a href="dist/index.html">Ouvrir Aracne / Apri Aracne / Open Aracne / Abrir Aracne</a></body>
-</html>
+<body>
+<header>
+  <a class="wordmark" href="#home" aria-label="My Apulia Trip">
+    <i class="sun" aria-hidden="true"></i><span>My <em>Apulia</em> Trip</span>
+  </a>
+  <div class="tools"><a class="return" href="#home" hidden data-k="home">Accueil</a>
+    <div class="langbox">
+      <select id="lang" aria-label="Langue"><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option></select>
+    </div>
+  </div>
+</header>
+<main>
+<section id="home" class="view">
+  <h1 tabindex="-1"><em data-k="puglia">Les Pouilles,</em> <span data-k="question">qu’avez-vous envie d’y faire ?</span></h1>
+  <div class="choices">
+    <a class="cover trip" id="trip" href="./dist/index.html">
+      <div class="art" aria-hidden="true"></div>
+      <span class="access" data-k="invite">Sur invitation</span>
+      <div class="label"><h2 data-k="visit">Visiter</h2><p data-k="tripText">Organisez votre séjour, seul ou à plusieurs.</p></div>
+    </a>
+    <a class="cover bird" href="#jouer">
+      <div class="art" aria-hidden="true"></div>
+      <div class="label"><h2 data-k="play">Jouer</h2><p data-k="playText">Découvrez le Salento en retrouvant les cartes cachées.</p></div>
+    </a>
+    <a class="cover house" href="#investir">
+      <div class="art" aria-hidden="true"></div>
+      <div class="label"><h2 data-k="invest">Investir</h2><p data-k="investText">Estimez le coût d’un bien et votre budget travaux.</p></div>
+    </a>
+  </div>
+  <p class="help"><a id="publicTrip" href="./decouvrir/?lang=fr" data-k="explore">Découvrir le planificateur sans invitation</a></p>
+  <noscript>Activez JavaScript pour jouer et utiliser le simulateur. <a href="./dist/index.html">Ouvrir le planificateur</a></noscript>
+</section>
+<section class="view" id="jouer" hidden>
+  <div class="gameLayout">
+    <div class="gameIntro">
+      <p class="eyebrow">Hirundu</p>
+      <h1 data-k="gameTitle" tabindex="-1">Les secrets du Salento</h1>
+      <p data-k="how">Retournez deux cartes à la fois. Retrouvez les six paires en un minimum de coups.</p>
+      <div class="scores"><div><b id="score">0/6</b> <span data-k="pairs">Paires</span></div><div><b id="turns">0</b> <span data-k="rounds">Coups</span></div><button id="restart" class="mini" data-k="newgame">Rejouer</button></div>
+      <p role="status" id="winner" hidden></p>
+      <div id="fact" role="status" aria-live="polite"></div>
+      <p class="aside" data-k="teaser">Mini-jeu en accès libre. La bêta du jeu d’arcade HIRUNDU est en pause.</p>
+    </div>
+    <div id="board" aria-label="Cartes" role="group"></div>
+  </div>
+</section>
+<section class="view" id="investir" hidden>
+  <div class="intro">
+    <div><p class="eyebrow">Apulia Immobilier</p>
+    <h1 tabindex="-1" data-k="immoTitle">Quel budget pour votre achat ?</h1></div>
+    <button class="mini" id="reset" data-k="clear">Tout effacer</button>
+  </div>
+  <div class="calc">
+    <div class="fields">
+      <form autocomplete="off" id="sums">
+        <fieldset><legend data-k="money">Votre financement</legend>
+          <div class="row3" id="funds"></div>
+        </fieldset>
+        <fieldset><legend data-k="cost">Votre projet</legend>
+          <div class="row2" id="costs"></div>
+          <div class="row3" id="fees"></div>
+        </fieldset>
+      </form>
+      <p class="sub" data-k="privacy">Calcul sur cet appareil, sans envoi ni sauvegarde des montants. Les champs vides comptent pour zéro.</p>
+    </div>
+    <div class="summary">
+      <div role="status" aria-live="polite" aria-atomic="true" id="results">
+        <p><span data-k="totalBudget">Budget disponible</span><strong id="budget">0 €</strong></p>
+        <p><span data-k="totalProject">Coût total du projet</span><strong id="total">0 €</strong></p>
+        <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+        <span id="gapText"></span><b id="gap"></b>
+        <p class="limit"><span data-k="capacity">Travaux possibles après achat et frais</span><strong id="limit">0 €</strong></p>
+        <div id="warning"></div>
+      </div>
+      <a class="cta" href="https://salento-invitations.giuseppe-fani1978.chatgpt.site/" target="_blank" rel="noopener noreferrer" data-k="more">Ouvrir le simulateur complet</a>
+      <small data-k="guest">Espace invité Salento · Les montants ne sont pas transférés.</small>
+    </div>
+  </div>
+  <div class="listings"><span data-k="ads">Voir les annonces</span><a href="https://www.idealista.it/geo/vendita-case/puglia/" rel="noopener noreferrer" target="_blank">Idealista · <span data-k="region">Pouilles</span></a><a href="https://www.immobiliare.it/vendita-case/lecce-provincia/" rel="noopener noreferrer" target="_blank">Immobiliare.it · Lecce</a></div>
+</section>
+</main>
+</body></html>
