@@ -1,0 +1,1 @@
+const e=["__victory_bonus_btn","__bonus_cta","__otranto_bonus_link","__gallipoli_bonus_link","__lecce_bonus_link"];function o(){typeof document>"u"||e.forEach(_=>{var n;return(n=document.getElementById(_))==null?void 0:n.remove()})}function t(){return o(),o}export{o as r,t as s};

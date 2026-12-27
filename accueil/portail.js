@@ -158,7 +158,7 @@ function localize(){
   $('lang').value=lang;$('lang').setAttribute('aria-label',tr('language'));
   document.querySelectorAll('[data-k]').forEach(node=>node.textContent=tr(node.dataset.k));
   $('trip').href='./visiter/'+(lang==='fr'?'':'index.'+lang+'.html');
-  $('arcade').href=$('actualGame').href='./jouer/?lang='+lang;
+  $('arcade').href=$('actualGame').href='./hirundu/?lang='+lang;
   if(deck.length){updateLabels();fact()}
   calc();title();
 }
@@ -177,7 +177,7 @@ let current='';
 function title(){document.title='My Apulia Trip — '+(current==='cartes'?tr('gameTitle'):current==='investir'?'Apulia Immobilier':[tr('visit'),tr('play'),tr('invest')].join(' · '))}
 function render(){
   const hash=location.hash.slice(1);
-  if(hash==='jouer'){location.replace('./jouer/?lang='+lang);return}
+  if(hash==='jouer'){location.replace('./hirundu/?lang='+lang);return}
   current=['cartes','investir'].includes(hash)?hash:'home';
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==current);
   document.body.dataset.view=current;

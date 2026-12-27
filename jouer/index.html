@@ -4,13 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <script>
-(function(){
- const langArg=new URLSearchParams(location.search).get('lang');
- let lang='fr';
- try{lang=localStorage.getItem('myapuliatrip:lang')||localStorage.getItem('aracne-language')||lang}catch{}
- if(langArg)lang=langArg;
- if(!['fr','it','en','es'].includes(lang))lang='fr';
- // Explicit fragment prevents old personal codes from following the redirect.
- location.replace('https://giuseppefani1978-cell.github.io/Hirundu1.1-/?lang='+lang+'#/');
+(() => {
+  let lang='fr';
+  try {lang=localStorage.getItem('myapuliatrip:lang')||localStorage.getItem('aracne-language')||lang} catch {}
+  lang=new URLSearchParams(location.search).get('lang')||lang;
+  if(!['fr','it','en','es'].includes(lang))lang='fr';
+  // Never forward an invitation, account code, or any incoming fragment.
+  location.replace('../hirundu/?lang='+lang+'#/');
 })();
-</script></head><body><a href="https://giuseppefani1978-cell.github.io/Hirundu1.1-/?lang=fr#/">Hirundu · Le Vol d’Aracne</a></body></html>
+</script></head><body><a href="../hirundu/?lang=fr#/">Hirundu</a></body></html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <script>
+  (function () {
+    var base = "/hirundu/";
+    var p = location.pathname;
+    // 1) Si quelqu’un arrive sur .../index.html → redirige vers .../
+    if (p.endsWith("/index.html") || p === "/index.html") {
+      location.replace(base + location.search + (location.hash || ""));
+      return;
+    }
+    // 2) Si on est sur le dépôt mais sans le slash final, normalise
+    if (p === base.replace(/\/$/, "") ) {
+      location.replace(base + location.search + (location.hash || ""));
+    }
+  })();
+</script>
+    <script>
+      // PWA boot recovery: if an old standalone launch/cache leaves the React root blank,
+      // retry once from the canonical GitHub Pages root with a cache-busting query.
+      (() => {
+        const RECOVERY_KEY = "hirundu_boot_recovery_20260919";
+        const BASE = "/hirundu/";
+
+        const showRecovery = () => {
+          const root = document.getElementById("root");
+          if (!root) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#a9d6f5;color:#0e2b4a;font:600 16px system-ui;text-align:center">' +
+            '<div><strong>HIRUNDU</strong><br><br>Rechargement nécessaire.<br>' +
+            '<button id="hirunduRecoveryButton" style="margin-top:16px;padding:12px 16px;border:0;border-radius:12px;background:#0e2b4a;color:#fff;font:700 15px system-ui">Recharger</button></div></div>';
+          document.getElementById("hirunduRecoveryButton")?.addEventListener("click", () => {
+            try { sessionStorage.removeItem(RECOVERY_KEY); } catch {}
+            const url = new URL(BASE, location.origin);
+            url.searchParams.set("fresh", Date.now().toString());
+            url.hash = location.hash;
+            location.replace(url.toString());
+          });
+        };
+
+        window.setTimeout(() => {
+          const root = document.getElementById("root");
+          if (root && root.childElementCount > 0) {
+            try { sessionStorage.removeItem(RECOVERY_KEY); } catch {}
+            return;
+          }
+
+          let retried = false;
+          try { retried = sessionStorage.getItem(RECOVERY_KEY) === "1"; } catch {}
+          if (!retried) {
+            try { sessionStorage.setItem(RECOVERY_KEY, "1"); } catch {}
+            const url = new URL(BASE, location.origin);
+            url.searchParams.set("fresh", Date.now().toString());
+            url.hash = location.hash;
+            location.replace(url.toString());
+            return;
+          }
+          showRecovery();
+        }, 3200);
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>HIRUNDU – Le Vol d’Aracne</title>
+
+    <meta name="theme-color" content="#a9d6f5" />
+
+    <!-- Chemins RELATIFS pour GitHub Pages -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Le Vol d’Aracne" />
+
+    <!-- Apple Touch Icons (relatifs) -->
+    <link rel="apple-touch-icon" sizes="120x120" href="./apple-touch-icon-120x120.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180x180.png" />
+
+    <!-- Favicons (relatifs) -->
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48x48.png" />
+  <link rel="stylesheet" href="/hirundu/shared/player-ui.css?v=a34-1">
+  <link rel="stylesheet" href="/hirundu/shared/h11.css">
+  <link rel="stylesheet" href="/hirundu/shared/mobile.css">
+<script defer src="/hirundu/shared/mobile.js"></script><script defer src="/hirundu/shared/waters.js"></script>
+  <script type="module" crossorigin src="/hirundu/assets/index-BRJnQU1c.js"></script>
+  <link rel="stylesheet" crossorigin href="/hirundu/assets/index-BVN0WsL7.css">
+</head>
+
+  <body>
+    <div id="root"></div>
+
+    <!-- Entrée Vite (Vite réécrit ce chemin au build) -->
+
+    <!-- Désactiver/Nettoyer d’anciens Service Workers -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        const HIRUNDU_SCOPE = "/Hirundu1.1-/";
+        navigator.serviceWorker.getRegistrations()
+          .then(rs => rs
+            .filter(r => {
+              try { return new URL(r.scope).pathname.startsWith(HIRUNDU_SCOPE); }
+              catch { return false; }
+            })
+            .forEach(r => r.unregister()))
+          .catch(() => {});
+        if (location.pathname.startsWith(HIRUNDU_SCOPE) && window.caches && caches.keys) {
+          caches.keys()
+            .then(keys => keys
+              .filter(k => /^(hirundu|aracne)[-_]/i.test(k))
+              .forEach(k => caches.delete(k)))
+            .catch(() => {});
+        }
+        try { localStorage.setItem("sw_disabled", "true"); } catch {}
+      }
+    </script>
+
+    <!-- Installation Android (PWA) : disponible uniquement depuis le menu Pause -->
+    <script>
+      (() => {
+        let deferredPrompt = null;
+
+        const isStandalone = () =>
+          window.matchMedia?.("(display-mode: standalone)")?.matches ||
+          window.navigator.standalone === true;
+
+        const publishInstallState = () => {
+          const available = Boolean(deferredPrompt) && !isStandalone();
+          window.__HIRUNDU_PWA_INSTALL_AVAILABLE__ = available;
+          window.dispatchEvent(new CustomEvent("hirundu:pwa-install-state", {
+            detail: { available }
+          }));
+        };
+
+        window.__HIRUNDU_INSTALL_APP__ = async () => {
+          if (!deferredPrompt || isStandalone()) {
+            publishInstallState();
+            return { outcome: "unavailable" };
+          }
+
+          const promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          // Dès que l'utilisateur choisit « Installer », le CTA disparaît du menu pause.
+          publishInstallState();
+
+          try {
+            await promptEvent.prompt();
+            return await promptEvent.userChoice;
+          } catch (error) {
+            console.warn("PWA install prompt failed", error);
+            return { outcome: "error" };
+          }
+        };
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          if (isStandalone()) return;
+          deferredPrompt = e;
+          publishInstallState();
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredPrompt = null;
+          try { localStorage.setItem("hirundu_pwa_installed", "true"); } catch {}
+          publishInstallState();
+        });
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", publishInstallState, { once: true });
+        } else {
+          publishInstallState();
+        }
+      })();
+    </script>
+
+    <!-- Debug erreurs JS (moins intrusif) -->
+    <script>
+      const __DEV__ = location.hostname.includes("localhost") || location.hostname.endsWith(".app.github.dev");
+      window.addEventListener("error", (e) => {
+        console.error("JS Error:", e.message, e.error);
+        if (__DEV__) {
+          const msg = "Erreur JS: " + e.message;
+          if (!window.__errShown) { window.__errShown = true; alert(msg); setTimeout(()=>{ window.__errShown=false;}, 3000); }
+        }
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        console.error("Unhandled promise:", e.reason);
+        if (__DEV__) {
+          const msg = "Erreur async: " + (e.reason?.message || e.reason);
+          if (!window.__rejShown) { window.__rejShown = true; alert(msg); setTimeout(()=>{ window.__rejShown=false;}, 3000); }
+        }
+      });
+    </script>
+
+
+  </body>
+</html>
