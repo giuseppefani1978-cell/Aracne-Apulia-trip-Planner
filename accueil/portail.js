@@ -7,17 +7,17 @@ const copy={
   home:['Accueil','Inizio','Home','Inicio'],
   puglia:['Les Pouilles,','Puglia,','Puglia,','Apulia,'],
   question:['qu’avez-vous envie d’y faire ?','cosa ti va di fare?','what would you like to do?','¿qué te apetece hacer?'],
-  tripText:['Organisez votre séjour, seul ou à plusieurs.','Organizza il tuo viaggio, da solo o in compagnia.','Plan your trip on your own or with friends.','Organiza tu viaje a solas o en grupo.'],
-  invite:['Sur invitation','Su invito','By invitation','Con invitación'],
-  playText:['Découvrez le Salento en retrouvant les cartes cachées.','Scopri il Salento abbinando le carte nascoste.','Explore Salento by matching hidden cards.','Descubre el Salento emparejando cartas ocultas.'],
-  investText:['Estimez le coût d’un bien et votre budget travaux.','Calcola il costo di una casa e il budget per i lavori.','Estimate the cost of a home and your renovation budget.','Calcula el coste de una vivienda y el presupuesto para obras.'],
+  tripText:["Préparez votre itinéraire dans les Pouilles.","Organizza il tuo itinerario in Puglia.","Plan your route through Puglia.","Organiza tu viaje por Apulia."],
+  memory:["Jeu de mémoire","Gioco di memoria","Memory game","Juego de memoria"],
+  playText:["Survolez le Salento avec Hirundu.","Sorvola il Salento con Hirundu.","Fly over Salento with Hirundu.","Sobrevuela el Salento con Hirundu."],
+  investText:["Calculez votre budget immobilier.","Calcola il budget per la casa.","Set your property budget.","Calcula tu presupuesto inmobiliario."],
   visit:['Visiter','Visitare','Visit','Visitar'],play:['Jouer','Giocare','Play','Jugar'],invest:['Investir','Investire','Invest','Invertir'],
-  explore:['Découvrir le planificateur sans invitation','Scopri il planner senza invito','Explore the planner without an invitation','Descubre el planificador sin invitación'],
+  explore:["Jouer aussi au jeu des paires du Salento","Gioca anche al memory del Salento","Try the Salento matching game","Prueba el juego de parejas del Salento"],
   gameTitle:['Les secrets du Salento','I segreti del Salento','Secrets of Salento','Los secretos del Salento'],
   how:['Retournez deux cartes à la fois. Retrouvez les six paires en un minimum de coups.','Gira due carte alla volta. Trova le sei coppie con il minor numero di mosse.','Turn over two cards at a time. Find all six pairs in as few moves as possible.','Gira dos cartas a la vez. Encuentra las seis parejas en el menor número de intentos.'],
   pairs:['Paires','Coppie','Pairs','Parejas'],rounds:['Coups','Mosse','Moves','Intentos'],
   newgame:['Rejouer','Rigioca','Play again','Repetir'],
-  teaser:['Mini-jeu en accès libre. La bêta du jeu d’arcade HIRUNDU est en pause.','Minigioco aperto a tutti. La beta del gioco arcade HIRUNDU è in pausa.','Free mini-game. The HIRUNDU arcade beta is paused.','Minijuego de acceso libre. La beta del juego arcade HIRUNDU está en pausa.'],
+  teaser:["Jouer à Hirundu","Gioca a Hirundu","Play Hirundu","Jugar a Hirundu"],
   cards:['Cartes du Salento','Carte del Salento','Salento cards','Cartas del Salento'],
   card:['Carte','Carta','Card','Carta'],
   tip:['Chaque paire révèle une histoire. Touchez une paire retrouvée pour la relire.','Ogni coppia svela una storia. Tocca una coppia trovata per rileggerla.','Every pair reveals a story. Tap a matching pair again to reread it.','Cada pareja revela una historia. Toca una pareja encontrada para volver a leerla.'],
@@ -157,8 +157,8 @@ function localize(){
   document.documentElement.lang=lang;
   $('lang').value=lang;$('lang').setAttribute('aria-label',tr('language'));
   document.querySelectorAll('[data-k]').forEach(node=>node.textContent=tr(node.dataset.k));
-  $('trip').href='./dist/index'+(lang==='fr'?'':'.'+lang)+'.html';
-  $('publicTrip').href='./decouvrir/?lang='+lang;
+  $('trip').href='./visiter/'+(lang==='fr'?'':'index.'+lang+'.html');
+  $('arcade').href=$('actualGame').href='./jouer/?lang='+lang;
   if(deck.length){updateLabels();fact()}
   calc();title();
 }
@@ -174,14 +174,15 @@ $('lang').onchange=e=>{
   localize();
 };
 let current='';
-function title(){document.title='My Apulia Trip — '+(current==='jouer'?'Hirundu':current==='investir'?'Apulia Immobilier':[tr('visit'),tr('play'),tr('invest')].join(' · '))}
+function title(){document.title='My Apulia Trip — '+(current==='cartes'?tr('gameTitle'):current==='investir'?'Apulia Immobilier':[tr('visit'),tr('play'),tr('invest')].join(' · '))}
 function render(){
   const hash=location.hash.slice(1);
-  current=['jouer','investir'].includes(hash)?hash:'home';
+  if(hash==='jouer'){location.replace('./jouer/?lang='+lang);return}
+  current=['cartes','investir'].includes(hash)?hash:'home';
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==current);
   document.body.dataset.view=current;
   document.querySelector('.return').hidden=current==='home';
-  if(current==='jouer'&&!deck.length)resetGame();
+  if(current==='cartes'&&!deck.length)resetGame();
   title();window.scrollTo(0,0);
   if(location.hash)$(current).querySelector('h1').focus({preventScroll:true});
 }
