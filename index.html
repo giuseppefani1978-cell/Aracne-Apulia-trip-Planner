@@ -16,10 +16,10 @@
   }
 })();
 </script>
-<link rel="preload" as="image" href="accueil/puglia.webp">
+<link rel="preload" as="image" href="accueil/pouilles.webp">
 <link rel="icon" href="dist/icons/apple-touch-icon-v4.png">
-<link rel="stylesheet" href="accueil/portail.css">
-<script src="accueil/portail.js" defer></script>
+<link rel="stylesheet" href="accueil/portail.css?v=2">
+<script src="accueil/portail.js?v=2" defer></script>
 </head>
 <body>
 <header>
@@ -36,33 +36,32 @@
 <section id="home" class="view">
   <h1 tabindex="-1"><em data-k="puglia">Les Pouilles,</em> <span data-k="question">qu’avez-vous envie d’y faire ?</span></h1>
   <div class="choices">
-    <a class="cover trip" id="trip" href="./dist/index.html">
-      <div class="art" aria-hidden="true"></div>
-      <span class="access" data-k="invite">Sur invitation</span>
-      <div class="label"><h2 data-k="visit">Visiter</h2><p data-k="tripText">Organisez votre séjour, seul ou à plusieurs.</p></div>
+    <a class="cover trip" id="trip" href="./visiter/">
+      <div class="art" aria-hidden="true"></div><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></span>
+      <div class="label"><h2 data-k="visit">Visiter</h2><p data-k="tripText">Préparez votre itinéraire dans les Pouilles.</p></div>
     </a>
-    <a class="cover bird" href="#jouer">
-      <div class="art" aria-hidden="true"></div>
-      <div class="label"><h2 data-k="play">Jouer</h2><p data-k="playText">Découvrez le Salento en retrouvant les cartes cachées.</p></div>
+    <a class="cover bird" id="arcade" href="./jouer/">
+      <div class="art" aria-hidden="true"></div><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></span>
+      <div class="label"><h2 data-k="play">Jouer</h2><p data-k="playText">Survolez le Salento avec Hirundu.</p></div>
     </a>
     <a class="cover house" href="#investir">
-      <div class="art" aria-hidden="true"></div>
-      <div class="label"><h2 data-k="invest">Investir</h2><p data-k="investText">Estimez le coût d’un bien et votre budget travaux.</p></div>
+      <div class="art" aria-hidden="true"></div><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></span>
+      <div class="label"><h2 data-k="invest">Investir</h2><p data-k="investText">Calculez votre budget immobilier.</p></div>
     </a>
   </div>
-  <p class="help"><a id="publicTrip" href="./decouvrir/?lang=fr" data-k="explore">Découvrir le planificateur sans invitation</a></p>
-  <noscript>Activez JavaScript pour jouer et utiliser le simulateur. <a href="./dist/index.html">Ouvrir le planificateur</a></noscript>
+  <p class="help"><a href="#cartes" data-k="explore">Jouer aussi au jeu des paires du Salento</a></p>
+  <noscript>Activez JavaScript pour jouer et utiliser le simulateur. <a href="./visiter/">Ouvrir le planificateur</a></noscript>
 </section>
-<section class="view" id="jouer" hidden>
+<section class="view" id="cartes" hidden>
   <div class="gameLayout">
     <div class="gameIntro">
-      <p class="eyebrow">Hirundu</p>
+      <p class="eyebrow" data-k="memory">Jeu de mémoire</p>
       <h1 data-k="gameTitle" tabindex="-1">Les secrets du Salento</h1>
       <p data-k="how">Retournez deux cartes à la fois. Retrouvez les six paires en un minimum de coups.</p>
       <div class="scores"><div><b id="score">0/6</b> <span data-k="pairs">Paires</span></div><div><b id="turns">0</b> <span data-k="rounds">Coups</span></div><button id="restart" class="mini" data-k="newgame">Rejouer</button></div>
       <p role="status" id="winner" hidden></p>
       <div id="fact" role="status" aria-live="polite"></div>
-      <p class="aside" data-k="teaser">Mini-jeu en accès libre. La bêta du jeu d’arcade HIRUNDU est en pause.</p>
+      <a class="aside" id="actualGame" href="./jouer/" data-k="teaser">Jouer à Hirundu</a>
     </div>
     <div id="board" aria-label="Cartes" role="group"></div>
   </div>

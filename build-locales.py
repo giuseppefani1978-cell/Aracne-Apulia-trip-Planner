@@ -1,5 +1,5 @@
 from pathlib import Path
-import re,json
+import re,json,subprocess
 root=Path(__file__).parent
 rows=[]
 for i,line in enumerate((root/'src/translations.tsv').read_text().splitlines(),1):
@@ -57,5 +57,7 @@ catch{}
     page=tr(html,col).replace('<html lang="fr">',f'<html lang="{lang}">').replace('src="app.js"',f'src="app.{lang}.js"')
     page=page.replace('</head>', '<link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="v21.css"><link rel="stylesheet" href="shared-trips.css"><link rel="stylesheet" href="experience.css?v=5.0.0"><link rel="stylesheet" href="collaboration-v3.css?v=5.2.0"><link rel="stylesheet" href="v5.css?v=5.1.0"><link rel="stylesheet" href="beta.css?v=1.0.0-beta.9"></head>')
     page=page.replace('</body>', '<script src="catalog-v2.js?v=1.0.0-beta.1"></script><script src="v2.js"></script><script src="v21.js"></script><script src="shared-trips.js?v=5.2.2"></script><script src="experience.js?v=5.1.0"></script><script src="collaboration-v3.js?v=5.2.1"></script><script src="v5.js?v=5.1.0"></script><script src="invitations-v51.js?v=5.2.2"></script><script src="beta-invitations.js?v=1.0.0-beta.11"></script><script src="beta.js?v=1.0.0-beta.10"></script></body>')
+    page=page.replace('<meta charset="utf-8">','<meta charset="utf-8"><script src="../accueil/acces.js"></script>',1)
     (root/('dist/index.html' if lang=='fr' else f'dist/index.{lang}.html')).write_text(page)
+subprocess.run(['node',str(root/'scripts/build-visiter.cjs')],check=True)
 print('Built four locales from one source and',len(rows),'translation entries.')
