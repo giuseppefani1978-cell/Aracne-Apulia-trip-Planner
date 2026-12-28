@@ -18,8 +18,11 @@
 </script>
 <link rel="preload" as="image" href="accueil/pouilles.webp">
 <link rel="icon" href="dist/icons/apple-touch-icon-v4.png">
-<link rel="stylesheet" href="accueil/portail.css?v=2">
-<script src="accueil/portail.js?v=3" defer></script>
+<link rel="stylesheet" href="accueil/portail.css?v=3">
+<link rel="stylesheet" href="accueil/immobilier/report.css?v=1">
+<link rel="stylesheet" href="accueil/immobilier/invest.css?v=1">
+<script src="accueil/portail.js?v=4" defer></script>
+<script type="module" src="accueil/immobilier/invest.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -69,34 +72,44 @@
 <section class="view" id="investir" hidden>
   <div class="intro">
     <div><p class="eyebrow">Apulia Immobilier</p>
-    <h1 tabindex="-1" data-k="immoTitle">Quel budget pour votre achat ?</h1></div>
-    <button class="mini" id="reset" data-k="clear">Tout effacer</button>
+      <h1 tabindex="-1" data-i="title">Mon projet immobilier</h1></div>
+    <div class="ir-actions">
+      <button class="mini" id="sample" data-i="simulate">Charger un exemple</button>
+      <span id="demo" data-i="demo" hidden></span>
+      <button id="reset" data-i="clear">Tout effacer</button>
+    </div>
   </div>
-  <div class="calc">
-    <div class="fields">
-      <form autocomplete="off" id="sums">
-        <fieldset><legend data-k="money">Votre financement</legend>
-          <div class="row3" id="funds"></div>
-        </fieldset>
-        <fieldset><legend data-k="cost">Votre projet</legend>
-          <div class="row2" id="costs"></div>
-          <div class="row3" id="fees"></div>
-        </fieldset>
-      </form>
-      <p class="sub" data-k="privacy">Calcul sur cet appareil, sans envoi ni sauvegarde des montants. Les champs vides comptent pour zéro.</p>
+  <div class="ir-switch">
+    <div class="ir-tabs" role="tablist" aria-label="Étude du projet">
+      <button type="button" role="tab" id="tab-buy" data-tab="buy" aria-controls="buy" aria-selected="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9.5 12 2l9 7.5V21h-6v-8H9v8H3Z"/></svg><span data-i="acquisition">Acquisition</span></button>
+      <button type="button" role="tab" id="tab-manage" data-tab="manage" aria-controls="manage" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span data-i="management">Gestion</span></button>
+      <button type="button" role="tab" id="tab-dash" data-tab="dash" aria-controls="dash" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-9m8 9V4m8 16v-6"/></svg><span data-i="dashboard">Tableau de bord</span></button>
     </div>
-    <div class="summary">
-      <div role="status" aria-live="polite" aria-atomic="true" id="results">
-        <p><span data-k="totalBudget">Budget disponible</span><strong id="budget">0 €</strong></p>
-        <p><span data-k="totalProject">Coût total du projet</span><strong id="total">0 €</strong></p>
-        <div class="meter" aria-hidden="true"><div id="bar"></div></div>
-        <span id="gapText"></span><b id="gap"></b>
-        <p class="limit"><span data-k="capacity">Travaux possibles après achat et frais</span><strong id="limit">0 €</strong></p>
-        <div id="warning"></div>
-      </div>
-      <a class="cta" href="https://salento-invitations.giuseppe-fani1978.chatgpt.site/" target="_blank" rel="noopener noreferrer" data-k="more">Ouvrir le simulateur complet</a>
-      <small data-k="guest">Espace invité Salento · Les montants ne sont pas transférés.</small>
+    <div id="irQuick"></div>
+  </div>
+  <div id="irIssue" role="alert" hidden></div>
+  <div class="ir-editor">
+    <form id="sums" autocomplete="off" novalidate>
+      <div role="tabpanel" aria-labelledby="tab-buy" id="buy"></div>
+      <div role="tabpanel" aria-labelledby="tab-manage" id="manage" hidden></div>
+      <p class="ir-note" data-i="zero"></p>
+      <button type="button" id="nextTab" class="ir-button"></button>
+    </form>
+    <div class="ir-summary">
+      <div id="results" role="status" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" class="ir-button" data-open="dash" data-i="view"></button>
     </div>
+  </div>
+  <div id="dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+    <div id="irReport"></div>
+    <div class="ir-actions">
+      <button data-open="buy" class="mini" data-i="acquisition"></button>
+      <button data-open="manage" class="mini" data-i="management"></button>
+    </div>
+  </div>
+  <div class="ir-foot">
+    <p class="ir-note" data-k="privacy"></p>
+    <div><a href="https://salento-invitations.giuseppe-fani1978.chatgpt.site/" target="_blank" rel="noopener noreferrer" data-k="more">Espace invité Salento</a><p class="ir-note" data-k="guest"></p></div>
   </div>
   <div class="listings"><span data-k="ads">Voir les annonces</span><a href="https://www.idealista.it/geo/vendita-case/puglia/" rel="noopener noreferrer" target="_blank">Idealista · <span data-k="region">Pouilles</span></a><a href="https://www.immobiliare.it/vendita-case/lecce-provincia/" rel="noopener noreferrer" target="_blank">Immobiliare.it · Lecce</a></div>
 </section>

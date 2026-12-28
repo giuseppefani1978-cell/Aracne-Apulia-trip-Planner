@@ -10,7 +10,7 @@ const copy={
   tripText:["Préparez votre itinéraire dans les Pouilles.","Organizza il tuo itinerario in Puglia.","Plan your route through Puglia.","Organiza tu viaje por Apulia."],
   memory:["Jeu de mémoire","Gioco di memoria","Memory game","Juego de memoria"],
   playText:["Survolez le Salento avec Hirundu.","Sorvola il Salento con Hirundu.","Fly over Salento with Hirundu.","Sobrevuela el Salento con Hirundu."],
-  investText:["Calculez votre budget immobilier.","Calcola il budget per la casa.","Set your property budget.","Calcula tu presupuesto inmobiliario."],
+  investText:["Estimez votre projet immobilier.","Calcola il budget per la casa.","Set your property budget.","Calcula tu presupuesto inmobiliario."],
   visit:['Visiter','Visitare','Visit','Visitar'],play:['Jouer','Giocare','Play','Jugar'],invest:['Investir','Investire','Invest','Invertir'],
   explore:["Jouer aussi au jeu des paires du Salento","Gioca anche al memory del Salento","Try the Salento matching game","Prueba el juego de parejas del Salento"],
   gameTitle:['Les secrets du Salento','I segreti del Salento','Secrets of Salento','Los secretos del Salento'],
@@ -22,26 +22,9 @@ const copy={
   card:['Carte','Carta','Card','Carta'],
   tip:['Chaque paire révèle une histoire. Touchez une paire retrouvée pour la relire.','Ogni coppia svela una storia. Tocca una coppia trovata per rileggerla.','Every pair reveals a story. Tap a matching pair again to reread it.','Cada pareja revela una historia. Toca una pareja encontrada para volver a leerla.'],
   win:['Bravo ! Les six lieux sont à vous.','Hai scoperto tutti e sei i luoghi!','You’ve discovered all six places!','¡Has descubierto los seis lugares!'],
-  immoTitle:['Quel budget pour votre achat ?','Qual è il tuo budget per la casa?','What’s your purchase budget?','¿Cuál es tu presupuesto de compra?'],
-  money:['Votre financement','Il tuo finanziamento','Your funding','Tu financiación'],
-  cost:['Votre projet','Il tuo progetto','Your project','Tu proyecto'],
-  clear:['Tout effacer','Azzera','Clear all','Borrar todo'],
-  own:['Apport personnel','Capitale proprio','Own funds','Ahorros'],
-  family:['Prêt familial','Prestito familiare','Family loan','Préstamo familiar'],
-  bank:['Prêt bancaire','Mutuo','Bank loan','Préstamo bancario'],
-  price:['Prix du bien','Prezzo di acquisto','Purchase price','Precio de compra'],
-  works:['Travaux prévus','Lavori previsti','Planned renovations','Obras previstas'],
-  agent:['Frais d’agence','Agenzia','Agency fees','Agencia'],
-  notary:['Notaire','Notaio','Notary fees','Notaría'],tax:['Taxes d’achat','Imposte di acquisto','Purchase taxes','Impuestos'],
-  privacy:['Calcul sur cet appareil, sans envoi ni sauvegarde des montants. Les champs vides comptent pour zéro.','Calcolo su questo dispositivo. Gli importi non vengono inviati o salvati. I campi vuoti valgono zero.','Calculated on this device. Amounts are not sent or saved. Empty fields count as zero.','Cálculo en este dispositivo. Los importes no se envían ni guardan. Los campos vacíos cuentan como cero.'],
-  totalBudget:['Budget disponible','Budget disponibile','Available budget','Presupuesto disponible'],
-  totalProject:['Coût total du projet','Costo complessivo','Total project cost','Coste total del proyecto'],
-  gap:['Reste disponible','Budget residuo','Budget remaining','Presupuesto restante'],
-  missing:['Financement manquant','Fondi mancanti','Funding shortfall','Financiación pendiente'],
-  capacity:['Travaux possibles après achat et frais','Budget lavori dopo acquisto e spese','Renovation budget after purchase and fees','Presupuesto de obras tras compra y gastos'],
-  invalid:['Vérifiez les montants. Saisissez des euros positifs, avec deux décimales au maximum.','Verifica gli importi. Inserisci euro non negativi con al massimo due decimali.','Check amounts. Enter non-negative euro amounts with up to two decimal places.','Comprueba los importes. Introduce importes no negativos con un máximo de dos decimales.'],
-  more:['Ouvrir le simulateur complet','Apri il simulatore completo','Open full simulator','Abrir el simulador completo'],
-  guest:['Espace invité Salento · Les montants ne sont pas transférés.','Area ospiti Salento · Gli importi non vengono trasferiti.','Salento guest workspace · Amounts are not transferred.','Espacio de invitados Salento · No se transfieren los importes.'],
+  privacy:['Calcul sur cet appareil, sans envoi ni sauvegarde des montants.','Calcolo su questo dispositivo. Gli importi non vengono inviati o salvati.','Calculated on this device. Amounts are not sent or saved.','Cálculo en este dispositivo. Los importes no se envían ni guardan.'],
+  more:['Projets enregistrés · Espace invité','Progetti salvati · Area ospiti','Saved projects · Guest space','Proyectos guardados · Espacio para invitados'],
+  guest:['Salento sur invitation. Les montants ne sont pas transférés.','Area ospiti Salento · Gli importi non vengono trasferiti.','Salento guest workspace · Amounts are not transferred.','Espacio de invitados Salento · No se transfieren los importes.'],
   ads:['Voir les annonces','Cerca annunci','Find listings','Ver anuncios'],region:['Pouilles','Puglia','Puglia','Apulia']
 };
 const places=[
@@ -58,42 +41,6 @@ const requested=new URLSearchParams(location.search).get('lang');
 if(locales.includes(requested))lang=requested;
 if(!locales.includes(lang))lang='fr';
 const tr=key=>copy[key][locales.indexOf(lang)];
-const moneyFields=['own','family','bank','price','works','agent','notary','tax'];
-moneyFields.forEach((key,i)=>{
-  const lab=document.createElement('label');
-  lab.innerHTML='<span data-k="'+key+'"></span><span class="money"><input id="'+key+'" inputmode="decimal" type="text" maxlength="20" placeholder="0" autocomplete="off" spellcheck="false"><span>€</span></span>';
-  $(i<3?'funds':i<5?'costs':'fees').append(lab);
-});
-function cents(raw){
-  const n=raw.trim().replace(/[\s\u00a0\u202f€]/g,'');
-  if(!n)return 0;
-  let amount=n;
-  if(/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(n))amount=n.replaceAll('.','');
-  else if(/^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(n))amount=n.replaceAll(',','');
-  if(!/^\d{1,11}([.,]\d{0,2})?$/.test(amount))return null;
-  const [whole,dec='']=amount.split(/[.,]/);
-  return Number(whole)*100+Number(dec.padEnd(2,'0'));
-}
-function format(n){
-  return (n/100).toLocaleString(lang==='en'?'en-IE':lang,{style:'currency',currency:'EUR',minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
-}
-function calc(){
-  let vals=moneyFields.map(key=>{
-    const v=cents($(key).value);
-    $(key).setAttribute('aria-invalid',String(v===null));return v;
-  });
-  const bad=vals.includes(null);
-  const [own,family,bank,price,works,agent,notary,tax]=vals;
-  const budget=own+family+bank, purchase=price+agent+notary+tax, total=purchase+works, gap=budget-total;
-  for (const [k,v] of Object.entries({budget,total,gap:Math.abs(gap),limit:Math.max(0,budget-purchase)}))$(k).textContent=bad?'—':format(v);
-  $('results').classList.toggle('deficit',!bad&&gap<0);
-  $('gapText').textContent=tr(!bad&&gap<0?'missing':'gap');
-  $('bar').style.width=(bad?0:budget?Math.min(100,total*100/budget):total?100:0)+'%';
-  $('warning').textContent=bad?tr('invalid'):'';
-}
-$('sums').addEventListener('submit',e=>e.preventDefault());
-$('sums').addEventListener('input',calc);
-$('reset').onclick=()=>{$('sums').reset();calc();$('own').focus()};
 let deck=[],turns=0,first=-1,matched=new Set(),locked=false,timer,selected=-1;
 function position(el,i){
   el.style.setProperty('--cx',[.35,50,99.65][i%3]+'%');
@@ -160,7 +107,7 @@ function localize(){
   $('trip').href='./visiter/'+(lang==='fr'?'':'index.'+lang+'.html');
   $('arcade').href=$('actualGame').href='./hirundu/?lang='+lang;
   if(deck.length){updateLabels();fact()}
-  calc();title();
+  document.dispatchEvent(new Event('apulia-language'));title();
 }
 function rememberLanguage(){
   try{localStorage.setItem('myapuliatrip:lang',lang);localStorage.setItem('aracne-language',lang)}catch{}
@@ -187,6 +134,6 @@ function render(){
   if(location.hash)$(current).querySelector('h1').focus({preventScroll:true});
 }
 window.addEventListener('hashchange',render);
-window.addEventListener('pageshow',calc);
+
 localize();render();
 })();

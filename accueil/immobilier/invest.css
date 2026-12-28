@@ -1,0 +1,86 @@
+#investir{--deep:#12384b;--green:#066b5d;--rule:#d8e1e5;--quiet:#4c6273;font-variant-numeric:tabular-nums;scroll-margin-top:12px}
+#investir .intro{margin-bottom:20px}
+#investir .eyebrow{margin-bottom:6px;letter-spacing:.13em}
+#investir h1{max-width:none;line-height:1.12}
+.ir-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#investir .mini{border-radius:11px;background:white;border-color:#bdd1d8;color:var(--deep)}
+#investir .mini:hover{border-color:var(--deep)}
+#reset,#irIssue button{padding:10px 6px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:.925rem}
+#demo{font-weight:600;color:#80520f;background:#fff2d6;padding:8px 12px;border-radius:8px;font-size:.915rem}
+.ir-switch{margin-bottom:22px;position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0}
+.ir-tabs{display:grid;grid-template-columns:1fr .9fr 1.1fr;border-radius:15px;background:#e8eef0;padding:5px;gap:3px}
+.ir-tabs button{font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:11px;background:none;color:#3c5265;min-height:49px;line-height:1.18}
+.ir-tabs button[aria-selected=true]{color:white;background:var(--deep);box-shadow:0 2px 6px #19313c18}
+.ir-tabs button[aria-selected=false]:hover{background:#dae4e7}
+.ir-tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#irQuick{display:none}
+#irIssue{padding:7px 12px;border-radius:12px;margin:0 0 16px;color:#982b19;background:#fff1e9}
+.ir-editor{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);align-items:start;gap:clamp(20px,3vw,42px)}
+#sums,.ir-editor [role=tabpanel]{display:grid;min-width:0;gap:20px}
+.ir-group{min-width:0;padding:0 clamp(16px,2vw,26px) 22px;background:#fff;border:1px solid var(--rule);border-radius:18px}
+.ir-group legend{float:left;display:block;width:100%;margin:0;padding:21px 0 17px;font-size:1.19rem;line-height:1.28;letter-spacing:-.03em;font-weight:700}
+.ir-fields{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#group-funds .ir-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ir-field{display:flex;flex-direction:column;min-width:0;gap:6px;color:#314960;font-weight:550;font-size:.94rem;justify-content:space-between;height:100%}
+.ir-entry{display:flex;align-items:center;min-height:48px;min-width:0;border:1px solid #c1cfd6;border-radius:10px;background:#fafcfd;color:#526b7a;font-weight:500;overflow:hidden}
+.ir-entry input{min-width:0;width:100%;padding:11px 6px 11px 12px;min-height:46px;color:var(--ink);font-weight:600;background:none;font-size:1.06rem;border:0;outline:none}
+.ir-entry input::placeholder{color:#667987;font-weight:450;opacity:1}
+.ir-entry span{padding-right:12px;font-size:.925rem}
+.ir-entry:focus-within{background:white;box-shadow:0 0 0 2px var(--green)}
+.ir-entry:has([aria-invalid=true]){border-color:#bd4a25}
+.ir-field small{color:#9e331a;font-size:.875rem}
+.ir-info:not(:empty){margin-top:16px;display:flex;align-items:center;justify-content:space-between;background:#eff7f5;border-radius:10px;padding:12px 14px;gap:8px;flex-wrap:wrap;font-size:.94rem;color:#075e54}
+.ir-info b{font-size:1rem}
+.ir-info span:only-child{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.ir-note{color:var(--quiet);font-size:.92rem;line-height:1.45}
+.ir-group .ir-note{margin-top:14px}
+.ir-summary{position:sticky;top:94px;background:var(--deep);padding:clamp(20px,2vw,30px);border-radius:19px;color:white}
+.ir-summary h2{font-size:1.2rem;line-height:1.3;letter-spacing:-.02em;margin-bottom:16px}
+#results>div:not(.ir-meter){font-size:.955rem;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:#dbe9ef}
+#results b{font-size:1.01rem;color:white;overflow-wrap:anywhere;max-width:60%;text-align:right}
+.ir-meter{height:7px;background:#ffffff30;border-radius:6px;margin:22px 0}
+#bar{display:block;height:100%;border-radius:6px;background:#9cf2da;transition:width .15s}
+#gap{display:block;font:normal clamp(2.15rem,3.7vw,3.2rem)/1.2 var(--serif);letter-spacing:-.04em;color:#a6efd3;overflow-wrap:anywhere;margin:3px 0 18px}
+.ir-negative #gap{color:#ffbd9d}.ir-negative #bar{background:#ffb18e}
+#results>div:last-child{padding-top:16px;border-top:1px solid #ffffff40}
+.ir-button{border:0;border-radius:11px;background:var(--green);color:white;min-height:50px;font-weight:650;padding:12px;width:100%}
+.ir-summary .ir-button{background:#fff3dc;color:var(--deep);margin-top:23px}
+.ir-button:hover{filter:brightness(.93)}
+.ir-foot{margin-top:28px;border-top:1px solid var(--rule);padding-top:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px 7%}
+.ir-foot a{display:inline-block;margin-bottom:7px;font-weight:600;color:var(--green)}
+#dash .ir-actions{margin-top:16px}
+#investir input{scroll-margin-block:155px 90px}
+@media(min-width:761px) and (max-width:1040px){
+  #group-funds .ir-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ir-summary{padding:18px}
+}
+@media(max-width:760px){
+  #investir h1{font-size:clamp(1.7rem,7.8vw,2.2rem)}
+  #investir .intro{gap:10px;margin-bottom:6px}
+  .ir-switch{top:0;margin-bottom:10px}
+  .ir-tabs{padding:4px;gap:2px;border-radius:12px}
+  .ir-tabs button{font-size:.905rem;gap:5px;flex-direction:column;padding:7px 2px;border-radius:9px}
+  .ir-tabs svg{height:18px;width:18px}
+  #irQuick{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;align-items:center;text-align:right;font-size:.875rem;padding:8px 4px 3px;color:var(--quiet);line-height:1.25}
+  #irQuick span:first-child{text-align:left}
+  #irQuick b{display:block;font-size:1.04rem;color:var(--deep);overflow-wrap:anywhere}
+  #irQuick .ir-deficit b{color:#a03921}
+  .ir-editor,.ir-foot{grid-template-columns:minmax(0,1fr);gap:18px}
+  .ir-summary{position:static}
+  #sums,.ir-editor [role=tabpanel]{gap:14px}
+  .ir-fields,#group-funds .ir-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  .ir-field{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;min-width:0;line-height:1.25;font-size:.935rem}
+  .ir-field small{grid-column:1/-1}
+  .ir-entry input{text-align:right;font-size:1.03rem;padding:9px 5px}
+  .ir-entry span{padding-right:8px}
+  .ir-group{padding:0 15px 16px}
+  .ir-group legend{padding:16px 0;font-size:1.12rem}
+  .ir-info:not(:empty){font-size:.915rem;padding:10px}
+  #nextTab{order:5}
+  .ir-foot p{font-size:.9rem}
+}
+@media(max-width:374px){
+  .ir-tabs button{font-size:.875rem}
+  .ir-field{grid-template-columns:minmax(0,.94fr) minmax(0,1fr)}
+}
+@media(max-height:570px){.ir-switch,.ir-summary{position:static}}
