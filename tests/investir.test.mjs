@@ -5,6 +5,8 @@ import {JSDOM} from 'jsdom';
 import {starting, example, parse, estimate} from '../accueil/immobilier/estimate.js';
 import {cents} from '../accueil/immobilier/flows.js';
 import {report} from '../accueil/immobilier/report.js';
+import {diso} from '../accueil/immobilier/diso.js';
+import {makeFile,sheets,dossier} from '../accueil/immobilier/exports.js';
 
 test('Local numbers, integer counts and legitimate zeros', ()=>{
   for(const field of Object.keys(starting)){
@@ -75,7 +77,26 @@ test('Tabs, changes, errors, translations, reset and navigation on the portal',a
     assert.equal($('dash').hidden,false);
     w.document.querySelector('[data-year="8"]').click();
     assert.equal(w.document.querySelector('[data-year="8"]').getAttribute('aria-pressed'),'true');
+    assert.equal(w.document.querySelectorAll('button[data-file]').length,2);
+    const files=[];
+    w.HTMLAnchorElement.prototype.click=function(){files.push(this.download)};
+    w.document.querySelector('[data-file=xlsx]').click();
+    w.document.querySelector('[data-file=pdf]').click();
+    assert.deepEqual(files.map(f=>f.split('.').at(-1)),['xlsx','pdf']);
+    assert.ok(files.every(f=>f.includes('-A9.')));
     $('tab-buy').click();
+    const ref=(key,value)=>{
+      const el=w.document.querySelector('[data-guide='+key+']');
+      el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));
+    };
+    ref('refRent','500,00');ref('refArea','100');
+    assert.equal($('imu').value,'510');
+    for(const k of ['tax','imu','tari'])w.document.querySelector('[data-apply='+k+']').click();
+    assert.deepEqual(['tax','imu','tari'].map(k=>$(k).value),['5770','890,4','291,3']);
+    set('imu','0');ref('refRent','680');assert.equal($('imu').value,'0');
+    set('imu','510');set('tari','240');
+    assert.equal(new URL($('irSalento').href).search,'?view=invest&lang=fr');
+    assert.equal($('investir').querySelectorAll('a[href*="github.com"]').length,0);
     set('panelCount','0'); set('notary','0'); set('tax','0');
     assert.equal($('total').textContent.replace(/\D/g,''),'126800');
     $('tab-manage').click(); set('rate','120,50');set('nights','100');set('fees','0');
@@ -98,4 +119,38 @@ test('Tabs, changes, errors, translations, reset and navigation on the portal',a
     w.location.hash='cartes';w.dispatchEvent(new w.Event('hashchange'));
     assert.equal($('board').children.length,12);
   } finally {w.close();Object.assign(globalThis,old)}
+});
+
+test('Diso 2026 · secondary home brackets, full ownership and actual purchase costs',()=>{
+  const q=diso({price:100000,refRent:500,refArea:100});
+  assert.deepEqual([q.imu,q.tari,q.tax,q.notary],[890.40,291.30,5770,2000]);
+  assert.deepEqual([75,75.1,125,125.1,175,175.1].map(refArea=>diso({refArea}).persons),[1,2,2,3,3,4]);
+  assert.equal(diso({refRent:10}).tax,1100);
+  for(const key of ['imu','tari','notary','tax'])assert.equal(diso({})[key],null);
+});
+test('Loan payments stop independently and exports agree with the selected year',()=>{
+  const c=estimate({...example,term:3,familyTerm:6,loanCover:101});
+  assert.equal(cents(c.schedule.slice(0,3).reduce((s,z)=>s+z.principal,0)),example.bank);
+  assert.equal(cents(c.years[1].bankPay),cents(c.pmt*12));
+  assert.equal(c.years[2].bankBalance,0);
+  assert.equal(c.years[3].loanInsurance+c.years[3].bankPay,0);
+  assert.equal(c.years[5].familyBalance,0);
+  assert.equal(c.years[6].debt,0);
+  assert.equal(estimate({...starting,loanCover:400}).debt,0);
+  for(const z of c.years){
+    assert.equal(cents(z.debt),cents(z.interest+z.principal+z.privatePay+z.loanInsurance));
+  }
+  for(const lang of ['fr','en','it','es']){
+    const s=sheets(dossier(c,lang,4));
+    assert.equal(s.length,6);
+    assert.equal(s[0].rows[18].values[1].v,c.years[4].flow);
+    assert.equal(s[3].rows.length,8);
+    assert.equal(s[4].rows.length,11);
+    assert.equal(Buffer.from(makeFile('xlsx',c,lang,4)).subarray(0,2).toString(),'PK');
+    const pdf=Buffer.from(makeFile('pdf',c,lang,4)).toString();
+    assert.ok(pdf.startsWith('%PDF-1.4'));
+    assert.equal(pdf.match(/\/Subtype \/Link/g).length,7);
+    assert.doesNotMatch(pdf,/NaN|undefined|Infinity/);
+  }
+  assert.equal(sheets(dossier(estimate(example),'fr'))[3].rows.length,22);
 });

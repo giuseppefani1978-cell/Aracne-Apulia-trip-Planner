@@ -1,15 +1,8 @@
-import {payment, operatingYear, capitalBreakdown, cents, solarPlan} from './flows.js';
+import {payment, loanSchedule, operatingYear, capitalBreakdown, cents, solarPlan} from './flows.js?v=2';
 
-// Defaults are technical assumptions only. No charges or income unless entered.
-export const starting = {
-  own:0, family:0, bank:0, bankRate:0, term:15, familyTerm:5, loanCover:0, loanFees:0,
-  price:0, works:0, agent:0, notary:0, tax:0, entity:0, furniture:0, contingency:0, miscCap:0, grant:0,
-  panelCount:0, panelWatts:400, panelPrice:0, installation:0,
-  nights:0, rate:0, fees:0, unitCost:0, incomeTax:0, extraTax:0,
-  elec:0, gas:0, water:0, insurance:0, condo:0, service:0, reserve:0, other:0, imu:0, tari:0,
-  yield:0, self:0, retail:0, sell:0, fixedElec:0, pvFee:0, pvTax:0, loss:0, replYear:0, repl:0,
-  growth:0, inflation:0, maintenance:0
-};
+import {range} from './inputs.js?v=2';
+import {starting} from './inputs.js?v=2';
+export {starting,range,percent,bounds} from './inputs.js?v=2';
 
 export const example = {
   ...starting, own:70000, family:10000, bank:70000, bankRate:3.5, term:20, familyTerm:10, loanCover:120, loanFees:500,
@@ -29,24 +22,15 @@ export function estimate(values) {
   const remaining = cents(budget-total), afterAid = cents(remaining+upfront);
   const limit = Math.max(0, Math.floor((budget-total+capital.building)/(1+d.contingency/100)+1e-8));
   const pmt = payment(d.bank,d.bankRate,d.term);
+  const schedule = loanSchedule(d);
   let balance = 0;
-  const years = Array.from({length:10}, (_,i)=>{
-    const bank = i < d.term && d.bank > 0 ? 12*pmt + d.loanCover : 0;
-    const family = i < d.familyTerm ? d.family/d.familyTerm : 0;
-    const y = operatingYear(d, d.imu, i+1, bank+family);
+  const years = schedule.slice(0,10).map(part=>{
+    const y = operatingYear(d, d.imu, part.yr, part.debt);
     balance += y.net;
-    return {...y, flow:y.net, afterRelief:balance, grant:0, credit:0};
+    return {...y,...part,flow:y.net,afterRelief:balance,grant:0,credit:0};
   });
-  return {...years[0], years, capital, budget, total, remaining, upfront, afterAid, limit, pmt, pv:solarPlan(d)};
+  return {...years[0],years,schedule,portal:true,inputs:{...values},capital,budget,total,remaining,upfront,afterAid,limit,pmt,pv:solarPlan(d)};
 }
-
-export const bounds = {
-  nights:[0,365,0], panelCount:[0,10000,0], panelWatts:[0,10000,2], term:[1,50,0], familyTerm:[1,50,0],
-  replYear:[0,10,0], yield:[0,5000,2], retail:[0,100,5], sell:[0,100,5],
-  growth:[-100,100,2], inflation:[-100,100,2], maintenance:[0,100,2]
-};
-export const percent = new Set(['fees','incomeTax','bankRate','contingency','self','pvTax','loss','growth','inflation','maintenance']);
-export const range = key => bounds[key] ?? [0,percent.has(key)?100:100000000,2];
 
 // Accept common EU/UK paste formats. A third decimal is significant for €/kWh.
 export function parse(key, text) {

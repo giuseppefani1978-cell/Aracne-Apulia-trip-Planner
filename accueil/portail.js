@@ -23,8 +23,8 @@ const copy={
   tip:['Chaque paire révèle une histoire. Touchez une paire retrouvée pour la relire.','Ogni coppia svela una storia. Tocca una coppia trovata per rileggerla.','Every pair reveals a story. Tap a matching pair again to reread it.','Cada pareja revela una historia. Toca una pareja encontrada para volver a leerla.'],
   win:['Bravo ! Les six lieux sont à vous.','Hai scoperto tutti e sei i luoghi!','You’ve discovered all six places!','¡Has descubierto los seis lugares!'],
   privacy:['Calcul sur cet appareil, sans envoi ni sauvegarde des montants.','Calcolo su questo dispositivo. Gli importi non vengono inviati o salvati.','Calculated on this device. Amounts are not sent or saved.','Cálculo en este dispositivo. Los importes no se envían ni guardan.'],
-  more:['Projets enregistrés · Espace invité','Progetti salvati · Area ospiti','Saved projects · Guest space','Proyectos guardados · Espacio para invitados'],
-  guest:['Salento sur invitation. Les montants ne sont pas transférés.','Area ospiti Salento · Gli importi non vengono trasferiti.','Salento guest workspace · Amounts are not transferred.','Espacio de invitados Salento · No se transfieren los importes.'],
+  more:['Ouvrir Salento sur invitation','Apri Salento su invito','Open Salento with an invitation','Abrir Salento con invitación'],
+  guest:['Pour enregistrer ce calcul, téléchargez son Excel dans le tableau de bord. Dans Salento, choisissez « Reprendre un Excel de My Apulia Trip ». Aucun transfert automatique.','Scarica il file Excel dal riepilogo. In Salento scegli « Riprendi un Excel di My Apulia Trip ». Nessun trasferimento automatico.','Download the workbook from the dashboard. In Salento choose “Resume a My Apulia Trip workbook”. Nothing is transferred automatically.','Descarga el Excel del resumen. En Salento selecciona “Resume a My Apulia Trip workbook”. No hay transferencia automática.'],
   ads:['Voir les annonces','Cerca annunci','Find listings','Ver anuncios'],region:['Pouilles','Puglia','Puglia','Apulia']
 };
 const places=[

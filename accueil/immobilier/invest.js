@@ -1,6 +1,8 @@
-import {estimate, starting, example, parse, percent, range} from './estimate.js';
-import {report, formats} from './report.js';
-import {wordsFor} from './text.js';
+import {estimate, starting, example, parse, percent, range} from './estimate.js?v=2';
+import {report, formats} from './report.js?v=2';
+import {showGuide} from './diso.js?v=2';
+import {download} from './exports.js?v=2';
+import {wordsFor} from './text.js?v=2';
 
 const $ = id => document.getElementById(id);
 const root = $('investir');
@@ -21,6 +23,7 @@ const groups = {
   ]
 };
 let lang, tr, fmt, current='buy', year=0, dirty=false, demo=false, state, invalid=[];
+let guide={};
 const keys = Object.keys(starting);
 const initialString = n => !n?'':String(n).replace('.',lang==='en'?'.':',');
 function unit(key) {
@@ -40,6 +43,7 @@ function localize() {
   const values=Object.fromEntries(keys.map(k=>[k,$(k)?.value]));
   lang=document.documentElement.lang;
   tr=wordsFor(lang);
+  $('irSalento').search='?view=invest&lang='+(lang==='es'?'en':lang);
   fmt=formats(lang);
   root.querySelectorAll('[data-i]').forEach(n=>n.textContent=tr(n.dataset.i));
   root.querySelector('.ir-tabs').setAttribute('aria-label',tr('financial'));
@@ -61,6 +65,8 @@ function localize() {
 function loadValues(values,isSample) {
   if(dirty && !window.confirm(tr(isSample?'replace':'confirm')))return;
   for(const k of keys) $(k).value=initialString(values[k]);
+  guide={};
+  $('irGuide').replaceChildren();
   demo=isSample;
   dirty=isSample;
   year=0;
@@ -85,7 +91,13 @@ function calculate() {
   $('group-bankDetails').hidden=!bank;
   $('group-familyDetails').hidden=!family;
   for(const key of keys) data[key]=validate(key,!$(key).closest('fieldset').hidden);
+  Object.assign(data,guide);
   state=invalid.length?null:estimate(data);
+  $('irGuide').hidden=current==='dash';
+  if(current!=='dash')showGuide($('irGuide'),lang,data,
+    (key,n)=>{guide[key]=n;dirty=true;calculate()},
+    (key,n)=>{ $(key).value=initialString(n);dirty=true;year=0;calculate() });
+
   $('demo').hidden=!demo;
   $('sample').hidden=demo;
   $('nextTab').textContent=tr(current==='buy'?'next':'view');
@@ -115,7 +127,8 @@ function calculate() {
   const lines=buy?[[t('funds'),'budget',state?.budget],[t('capex')+' · CAPEX','total',state?.total],
     ...(state?.upfront?[[t('aid'),'upfront',state.upfront]]:[])]
     :[[t('gross'),'gross',state?.rent],[t('sold'),'energy',state?.sold],[tr('charges')+' · OPEX','opex',state?.opex],
-      [t('tax'),'taxes',state?state.tax+state.pvTax:null],[t('debt'),'debt',state?.debt],
+      [t('tax'),'taxes',state?state.tax+state.pvTax:null],[t('bankPay'),'bankPay',state?.bankPay],[t('privatePay'),'privatePay',state?.privatePay],
+      [t('loanInsurance'),'loanInsurance',state?.loanInsurance],
       ...(state?.reserve?[[t('reserve'),'reserves',state.reserve]]:[]),...(state?.replacement?[[t('replace'),'replacement',state.replacement]]:[])];
   const main=buy?state?.afterAid:state?.flow;
   const mainLabel=buy?tr(main<0?'missing':'remain'):t('cash');
@@ -148,6 +161,7 @@ root.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
   const {tab,open,year:pick}=button.dataset;
+  if(button.dataset.file && state) download(button,state,lang,year);
   if(tab||open)go(tab||open);
   if(pick!==undefined) {
     const focused=button.matches(':focus-visible');

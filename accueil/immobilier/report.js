@@ -1,6 +1,31 @@
-import {cents} from './flows.js';
+import {cents} from './flows.js?v=2';
+import {wordsFor} from './text.js?v=2';
 
 const labels = {
+  files:'Télécharger|Scarica|Download|Descargar',
+  excel:'Télécharger Excel|Scarica Excel|Download Excel|Descargar Excel',
+  pdf:'Prospectus commenté en PDF|Prospetto PDF commentato|PDF with commentary|Folleto PDF comentado',
+  failed:'Téléchargement impossible. Réessayez.|Download non riuscito. Riprova.|Download failed. Please retry.|Error de descarga. Inténtalo de nuevo.',
+  split:'Remboursements et assurance|Rimborsi e assicurazione|Repayments and insurance|Reembolsos y seguro',
+  bankPay:'Banque hors assurance|Banca senza assicurazione|Bank excl. insurance|Banco sin seguro',
+  partPrincipal:'dont capital|di cui capitale|of which principal|de los que capital',
+  partInterest:'dont intérêts|di cui interessi|of which interest|de los que intereses',
+  principal:'Capital bancaire remboursé|Capitale rimborsato alla banca|Bank principal repaid|Capital bancario devuelto',
+  interest:'Intérêts bancaires|Interessi bancari|Bank interest|Intereses bancarios',
+  privatePay:'Famille à 0 %|Famiglia a tasso zero|Family at 0%|Familia al 0 %',
+  loanInsurance:'Assurance emprunteur|Assicurazione mutuo|Loan insurance|Seguro del préstamo',
+  bankBalance:'Reste dû à la banque|Debito residuo banca|Bank balance due|Pendiente al banco',
+  familyBalance:'Reste dû à la famille|Debito residuo famiglia|Family balance due|Pendiente a la familia',
+  quarterly:'Par trimestre à la famille|Rata trimestrale alla famiglia|Quarterly family instalment|Pago trimestral familiar',
+  annualPay:'Par an|All’anno|Annual|Anual',
+  monthlyPay:'Moyenne / mois|Media al mese|Monthly avg.|Media mensual',
+  homeCover:'Assurance habitation incluse dans les OPEX|Assicurazione casa inclusa nei costi|Home insurance included in OPEX|Seguro de hogar incluido en OPEX',
+  sources:'Références|Riferimenti|References|Referencias',
+  amounts:'Montants retenus|Importi utilizzati|Amounts used|Importes utilizados',
+  schedule:'Échéancier|Ammortamento|Repayments|Calendario',
+  projection:'Projection|Proiezione|Projection|Proyección',
+  snapshot:'Hypothèses du projet|Ipotesi di progetto|Project assumptions|Hipótesis del proyecto',
+  totalPaid:'Total des remboursements|Totale dei pagamenti|Total payments|Total de pagos',
   purchase:'Prix du bien|Prezzo di acquisto|Property price|Precio de compra',
   closing:'Frais et taxes d’achat|Spese e imposte|Closing costs and taxes|Gastos e impuestos',
   building:'Travaux et imprévus|Lavori e imprevisti|Works and contingency|Obras e imprevistos',
@@ -69,6 +94,7 @@ const palette = ['#155679','#159381','#e88945','#7965b0','#d3a028','#5998c1'];
 export function report(c,lang,selected=0) {
   const {t,money,pct,num} = formats(lang);
   const years = c.years.slice(0,10), y = years[selected];
+  const w = wordsFor(lang), d = c.inputs;
   const year = n => t('yr')+' '+Number(n);
   const tone = v => cents(v)<0 ? 'ir-loss' : cents(v)>0 ? 'ir-gain' : '';
   function plot(type,parts,total) {
@@ -91,7 +117,7 @@ export function report(c,lang,selected=0) {
   const lines=[
     ['gross',y.rent],['sold',y.sold],['opex',-y.opex],['before',y.surplus,true],
     ['reserve',-y.reserve],['replace',-y.replacement],['tax',-y.tax-y.pvTax],
-    ['debt',-y.debt],['support',y.grant+y.credit],['cash',y.flow,true]
+    ['bankPay',-y.bankPay],['privatePay',-y.privatePay],['loanInsurance',-y.loanInsurance],['support',y.grant+y.credit],['cash',y.flow,true]
   ];
   const balances=years.map(v=>cents(v.flow));
   const high=Math.max(0,...balances), low=Math.min(0,...balances);
@@ -105,12 +131,34 @@ export function report(c,lang,selected=0) {
   }).join('');
   const metric=(label,value,note,cls='')=>`<div><span>${label}</span><b class="${cls}">${value}</b><small>${note}</small></div>`;
   return `<div class="ir-board">
+    <div class="ir-download">
+      <button type="button" data-file="xlsx"><span aria-hidden="true">↓</span> ${t('excel')}</button>
+      <button type="button" data-file="pdf"><span aria-hidden="true">↓</span> ${t('pdf')}</button>
+      <small role="alert" hidden></small>
+    </div>
     <div class="ir-metrics">
       ${metric(c.afterAid<0?t('short'):t('gap'),money(Math.abs(c.afterAid)),t('funds')+' '+money(c.budget)+(c.upfront?' + '+t('aid')+' '+money(c.upfront):''),tone(c.afterAid))}
       ${metric(t('cash')+' · '+year(y.yr),money(y.flow),money(y.flow/12)+' '+t('month'),tone(y.flow))}
       ${metric(t('ratio'),pct(c.total ? y.surplus/c.total : null),t('formula'))}
       ${metric(t('break'),y.threshold===null||y.threshold>365?t('no'):num(y.threshold)+' '+t(y.threshold===1?'night':'nights'),t('basis'))}
     </div>
+    <section class="ir-sheet ir-repayments">
+      <h3>${t('split')} · ${year(y.yr)}</h3>
+      <div class="ir-credit">
+        <div>
+          <div class="ir-payment ir-caption"><span></span><span>${t('annualPay')}</span><span>${t('monthlyPay')}</span></div>
+          ${['bankPay','principal','interest','privatePay','loanInsurance','debt'].map(k=>
+          `<div class="ir-payment ${k==='debt'?'ir-strong':['principal','interest'].includes(k)?'ir-sub':''}">
+            <span>${t(k==='principal'?'partPrincipal':k==='interest'?'partInterest':k)}</span><b>${money(y[k])}</b><b>${money(y[k]/12)}</b></div>`).join('')}
+        </div>
+        <div>
+          ${[[w('own'),d.own],[w('bank'),d.bank],[w('family'),d.family],[t('quarterly'),y.privatePay/4],
+               [t('bankBalance'),y.bankBalance],[t('familyBalance'),y.familyBalance]].map(([label,v])=>
+            `<div class="ir-line"><span>${label}</span><b>${money(v)}</b></div>`).join('')}
+        </div>
+      </div>
+      <p>${t('homeCover')} · ${money(d.insurance*(1+d.inflation/100)**selected)} · IMU ${money(d.imu*(1+d.inflation/100)**selected)} · TARI ${money(d.tari*(1+d.inflation/100)**selected)}</p>
+    </section>
     ${plot('capex',c.capital,c.total)}
     ${plot('opex',y.expenses,y.opex)}
     <section class="ir-sheet">
@@ -126,7 +174,7 @@ export function report(c,lang,selected=0) {
         <span class="ir-key"><i></i>${t('plus')} <i></i>${t('minus')}</span>
       </div>
       <div class="ir-bars" style="--ir-zero:${zero}%">${point}</div>
-      <p>${high===low?t('nothing'):t('click')}</p>
+      <p>${high===0&&low===0?t('nothing'):t('click')}</p>
       <details><summary>${t('details')}</summary>
       <div class="ir-table"><table><thead><tr><th>${t('yr')}</th><th>${t('income')}</th><th>OPEX</th><th>${t('cash')}</th></tr></thead>
       <tbody>${years.map(row=>`<tr><th>${Number(row.yr)}</th><td>${money(row.income)}</td><td>${money(row.opex)}</td><td>${money(row.flow)}</td></tr>`).join('')}</tbody></table></div></details>

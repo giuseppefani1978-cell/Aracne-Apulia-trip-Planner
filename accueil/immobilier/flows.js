@@ -65,3 +65,31 @@ export function capitalBreakdown(d, c) {
     otherCap: cents(d.miscCap + (c.bank > 0 ? d.loanFees : 0))
   };
 }
+
+// A fixed-rate bank loan is paid monthly. The family advances capital at 0%
+// with four equal instalments a year. No cash, grants or property cover here.
+export function loanSchedule({bank,family,bankRate,term,familyTerm,loanCover}) {
+  const instalment = payment(bank,bankRate,term);
+  const familyAnnual = family/Math.max(1,familyTerm);
+  const monthlyRate = bankRate/1200;
+  const length = Math.max(10,bank ? term : 0,family ? familyTerm : 0);
+  let outstanding = bank;
+  return Array.from({length},(_,i)=>{
+    const yr = i+1, active = bank>0 && yr<=term;
+    // Remaining annuity value, computed backwards to avoid accumulating
+    // rounding errors on long loans. Force the last balance to exactly zero.
+    const n = Math.max(0,term-yr)*12;
+    const bankBalance = !active || !n ? 0 : monthlyRate
+      ? instalment*(-Math.expm1(-n*Math.log1p(monthlyRate)))/monthlyRate
+      : instalment*n;
+    const principal = Math.max(0,outstanding-bankBalance);
+    const bankPay = active ? instalment*12 : 0;
+    const interest = monthlyRate ? Math.max(0,bankPay-principal) : 0;
+    outstanding = bankBalance;
+    const privatePay = yr<=familyTerm ? familyAnnual : 0;
+    const familyBalance = Math.max(0,familyTerm-yr)*familyAnnual;
+    const loanInsurance = active ? loanCover : 0;
+    return {yr,principal,interest,bankPay,privatePay,loanInsurance,bankBalance,familyBalance,
+      balance:bankBalance+familyBalance,debt:bankPay+privatePay+loanInsurance};
+  });
+}
