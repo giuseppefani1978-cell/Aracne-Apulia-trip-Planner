@@ -1,8 +1,8 @@
-import {payment, loanSchedule, operatingYear, capitalBreakdown, cents, solarPlan} from './flows.js?v=2';
+import {payment, loanSchedule, operatingYear, capitalBreakdown, cents, solarPlan} from './flows.js?v=3';
 
-import {range} from './inputs.js?v=2';
-import {starting} from './inputs.js?v=2';
-export {starting,range,percent,bounds} from './inputs.js?v=2';
+import {range} from './inputs.js?v=3';
+import {starting} from './inputs.js?v=3';
+export {starting,range,percent,bounds} from './inputs.js?v=3';
 
 export const example = {
   ...starting, own:70000, family:10000, bank:70000, bankRate:3.5, term:20, familyTerm:10, loanCover:120, loanFees:500,

@@ -16,3 +16,30 @@ export const bounds = {
 };
 export const percent = new Set(['fees','incomeTax','bankRate','contingency','self','pvTax','loss','growth','inflation','maintenance']);
 export const range = key => bounds[key] ?? [0,percent.has(key)?100:100000000,2];
+
+// Read the numeric property from an original uncompressed portal workbook.
+// No formulas, names, arbitrary project keys or external links are imported.
+export function readWorkbook(buffer){
+  const bytes=new Uint8Array(buffer)
+  if(bytes.length>1000000||bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4)return null
+  const text=new TextDecoder().decode(bytes)
+  const found=/name="MyApuliaTripV1"><vt:lpwstr>(\[[0-9.,eE+-]{1,2048}\])<\/vt:lpwstr>/.exec(text)
+  if(!found)return null
+  let values
+  try{values=JSON.parse(found[1])}catch{return null}
+  const keys=[...Object.keys(starting),'refRent','refArea']
+  if(values.length!==keys.length)return null
+  const data={}
+  for(const [i,key] of keys.entries()){
+    const [min,max,decimals]=key.startsWith('ref')?[0,1000000,2]:range(key)
+    const n=values[i]
+    if(!Number.isFinite(n)||n<min||n>max||Number(n.toFixed(decimals))!==n)return null
+    data[key]=n
+  }
+  const firstSheet=text.match(/<c r="B1" s="1" t="inlineStr"><is><t xml:space="preserve">([^<]{0,440})<\/t>/);
+  if(firstSheet){
+    const name=firstSheet[1].replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
+    if(name!=='My Apulia Trip')data.name=name.slice(0,70);
+  }
+  return data;
+}

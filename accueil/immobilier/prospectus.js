@@ -1,4 +1,4 @@
-import {pdfDocument} from './pdf.js?v=2';
+import {pdfDocument} from './pdf.js?v=3';
 
 export function prospectus(doc){
   const {c,d,y,yr,w,t,a,years,notes,threshold,items,l,title,date,cashLines,sources,

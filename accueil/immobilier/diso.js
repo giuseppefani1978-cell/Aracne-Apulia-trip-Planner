@@ -1,6 +1,6 @@
-import {cents} from './flows.js?v=2';
-import {formats} from './report.js?v=2';
-import {wordsFor} from './text.js?v=2';
+import {cents} from './flows.js?v=3';
+import {formats} from './report.js?v=3';
+import {wordsFor} from './text.js?v=3';
 
 // One reference scenario, never an assumption about the address of a project.
 export const sources = [

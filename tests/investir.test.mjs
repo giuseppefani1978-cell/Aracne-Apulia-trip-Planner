@@ -95,7 +95,9 @@ test('Tabs, changes, errors, translations, reset and navigation on the portal',a
     assert.deepEqual(['tax','imu','tari'].map(k=>$(k).value),['5770','890,4','291,3']);
     set('imu','0');ref('refRent','680');assert.equal($('imu').value,'0');
     set('imu','510');set('tari','240');
-    assert.equal(new URL($('irSalento').href).search,'?view=invest&lang=fr');
+    assert.equal($('irSalento'),null);
+    assert.doesNotMatch($('investir').textContent,/sur invitation|espace invité/i);
+    assert.equal($('investir').querySelectorAll('a[href*="chatgpt.site"]').length,0);
     assert.equal($('investir').querySelectorAll('a[href*="github.com"]').length,0);
     set('panelCount','0'); set('notary','0'); set('tax','0');
     assert.equal($('total').textContent.replace(/\D/g,''),'126800');
@@ -116,6 +118,31 @@ test('Tabs, changes, errors, translations, reset and navigation on the portal',a
     set('nights',0);assert.equal($('gross').textContent.replace(/\D/g,''),'0');
     $('reset').click();assert.equal($('total').textContent.replace(/\D/g,''),'0');
     assert.equal(w.localStorage.length,2);
+    for(const id of ['buy','manage','dash']){
+      $('tab-'+id).click();
+      assert.equal($('irDownloads').closest('[hidden]'),null);
+      assert.equal($('irDownloads').querySelectorAll('button[data-file]').length,2);
+      for(const type of ['xlsx','pdf'])w.document.querySelector('[data-file='+type+']').click();
+    }
+    assert.equal(files.length,8);
+    $('tab-radar').click();
+    const card=selector=>$('radar').querySelector(selector);
+    assert.equal($('radar').querySelectorAll('tbody tr').length,3);
+    card('[data-compare="0"]').click();card('[data-compare="1"]').click();
+    assert.equal($('radar').querySelectorAll('article').length,2);
+    for(const type of ['xlsx','pdf'])w.document.querySelector('[data-file='+type+']').click();
+    assert.equal(files.length,10);
+    assert.match(files[9],/Radar.*pdf/);
+    card('[data-use="1"]').click();
+    assert.equal($('price').value,'95000');
+    assert.equal($('buy').hidden,false);
+    assert.ok($('projectName').value.includes('Vernole'));
+    set('bank','36000');set('family','12000');set('loanCover','120');
+    assert.ok($('firstBank').textContent.includes('400'));
+    assert.equal($('firstCover').textContent.replace(/\D/g,''),'120');
+    $('tab-dash').click();
+    assert.equal($('dash').querySelectorAll('.ir-fullSchedule tbody tr').length,15);
+    assert.doesNotMatch($('irReport').textContent,/NaN|undefined|Infinity/);
     w.location.hash='cartes';w.dispatchEvent(new w.Event('hashchange'));
     assert.equal($('board').children.length,12);
   } finally {w.close();Object.assign(globalThis,old)}
@@ -153,4 +180,18 @@ test('Loan payments stop independently and exports agree with the selected year'
     assert.doesNotMatch(pdf,/NaN|undefined|Infinity/);
   }
   assert.equal(sheets(dossier(estimate(example),'fr'))[3].rows.length,22);
+});
+
+test('Reopen original Excel locally. Preserve zeros, loan figures and the project name',async()=>{
+  const {readWorkbook}=await import('../accueil/immobilier/inputs.js');
+  const data={...example,refRent:500,refArea:100,notary:0,tari:0,name:'Marittima & Diso'};
+  assert.deepEqual(readWorkbook(makeFile('xlsx',estimate(data),'fr')),data);
+  assert.equal(readWorkbook(new Uint8Array([0,5,0])),null);
+});
+test('Radar JSON import accepts listings and rejects unsafe or incomplete rows',async()=>{
+  const {parseListings}=await import('../accueil/immobilier/radar.js');
+  const a=parseListings(JSON.stringify([{ville:'Diso',prix:0,surface:100,score:7,url:'javascript:abc'}]));
+  assert.equal(a[0].url,'');
+  assert.equal(a[0].score,5);
+  assert.throws(()=>parseListings('[{}]'));
 });

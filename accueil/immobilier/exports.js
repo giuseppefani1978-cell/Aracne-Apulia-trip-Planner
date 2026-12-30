@@ -1,10 +1,10 @@
-import {starting} from './inputs.js?v=2';
-import {formats} from './report.js?v=2';
-import {wordsFor} from './text.js?v=2';
-import {localInfo,sources} from './diso.js?v=2';
-import {workbook} from './workbook.js?v=2';
-import {prospectus} from './prospectus.js?v=2';
-import {cents} from './flows.js?v=2';
+import {starting} from './inputs.js?v=3';
+import {formats} from './report.js?v=3';
+import {wordsFor} from './text.js?v=3';
+import {localInfo,sources} from './diso.js?v=3';
+import {workbook} from './workbook.js?v=3';
+import {prospectus} from './prospectus.js?v=3';
+import {cents} from './flows.js?v=3';
 
 const captions={
   funding:'À la signature, il reste à financer|Al rogito restano da finanziare|The funding gap at closing is|En la firma falta financiar',
@@ -142,27 +142,41 @@ export function sheets(doc){
 export function makeFile(kind,c,lang,selected=0) {
   const doc=dossier(c,lang,selected);
   if(kind==='xlsx'){
-    // An original public download can be resumed on request in Salento.
-    // Only numeric fields from the portal, never data from private portfolios.
+    // Store just the financial inputs, so the original workbook can be reopened locally.
     const values=c.portal?[...Object.keys(starting),'refRent','refArea'].map(k=>c.inputs[k]??0):null;
     return workbook(sheets(doc),values);
   }
   if(kind==='pdf')return prospectus(doc);
   throw new Error('Unsupported file type');
 }
-export function download(button,c,lang,selected){
-  const kind=button.dataset.file;
-  const error=button.parentElement.querySelector('[role=alert]');
-  error.hidden=true;
-  try{
-    const type=kind==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    const url=URL.createObjectURL(new Blob([makeFile(kind,c,lang,selected)],{type}));
-    const link=document.createElement('a');
-    link.href=url;link.download='Apulia-Salento-'+new Date().toISOString().slice(0,10)+'-A'+(selected+1)+'.'+kind;
-    document.body.append(link);link.click();link.remove();
-    window.setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }catch(err){
-    error.textContent=formats(lang).t('failed');error.hidden=false;
-    console.error('Download failed',err);
+// Keep the generated file available for a second tap in mobile browsers
+// which open a preview instead of honouring a download attribute.
+export function deliverFile(bytes,filename,type,slot,w) {
+  const blob=new Blob([bytes],{type});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=filename;
+  link.textContent=filename;
+  const note=document.createElement('span');
+  note.textContent=w('ready');
+  slot.replaceChildren(note,link);
+  slot.hidden=false;
+  link.click();
+  const file=typeof window.File==='function' ? new window.File([blob],filename,{type}):null;
+  if(file&&window.navigator.canShare?.({files:[file]})&&window.navigator.share){
+    const share=document.createElement('button');
+    share.type='button';share.textContent=w('saveFile');
+    share.onclick=async()=>{
+      try{await window.navigator.share({files:[file]})}
+      catch(e){if(e.name!=='AbortError')link.click()}
+    };
+    slot.append(share);
   }
+  return ()=>{URL.revokeObjectURL(url);slot.replaceChildren();slot.hidden=true};
+}
+export function download(button,c,lang,selected,slot){
+  const kind=button.dataset.file;
+  const type=kind==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const base=(c.inputs.name||'My-Apulia-Trip').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,40);
+  return deliverFile(makeFile(kind,c,lang,selected),base+'-'+new Date().toISOString().slice(0,10)+'-A'+(selected+1)+'.'+kind,type,slot,wordsFor(lang));
 }

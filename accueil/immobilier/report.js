@@ -1,5 +1,5 @@
-import {cents} from './flows.js?v=2';
-import {wordsFor} from './text.js?v=2';
+import {cents} from './flows.js?v=3';
+import {wordsFor} from './text.js?v=3';
 
 const labels = {
   files:'Télécharger|Scarica|Download|Descargar',
@@ -131,11 +131,6 @@ export function report(c,lang,selected=0) {
   }).join('');
   const metric=(label,value,note,cls='')=>`<div><span>${label}</span><b class="${cls}">${value}</b><small>${note}</small></div>`;
   return `<div class="ir-board">
-    <div class="ir-download">
-      <button type="button" data-file="xlsx"><span aria-hidden="true">↓</span> ${t('excel')}</button>
-      <button type="button" data-file="pdf"><span aria-hidden="true">↓</span> ${t('pdf')}</button>
-      <small role="alert" hidden></small>
-    </div>
     <div class="ir-metrics">
       ${metric(c.afterAid<0?t('short'):t('gap'),money(Math.abs(c.afterAid)),t('funds')+' '+money(c.budget)+(c.upfront?' + '+t('aid')+' '+money(c.upfront):''),tone(c.afterAid))}
       ${metric(t('cash')+' · '+year(y.yr),money(y.flow),money(y.flow/12)+' '+t('month'),tone(y.flow))}
@@ -179,6 +174,13 @@ export function report(c,lang,selected=0) {
       <div class="ir-table"><table><thead><tr><th>${t('yr')}</th><th>${t('income')}</th><th>OPEX</th><th>${t('cash')}</th></tr></thead>
       <tbody>${years.map(row=>`<tr><th>${Number(row.yr)}</th><td>${money(row.income)}</td><td>${money(row.opex)}</td><td>${money(row.flow)}</td></tr>`).join('')}</tbody></table></div></details>
     </section>
+    ${d.bank||d.family?`<details class="ir-sheet ir-fullSchedule">
+      <summary>${t('schedule')} · ${t('debt')}</summary>
+      <div class="ir-table" tabindex="0"><table><thead><tr>
+        ${['yr','principal','interest','bankPay','privatePay','loanInsurance','debt','bankBalance','familyBalance'].map(k=>'<th scope="col">'+t(k)+'</th>').join('')}
+      </tr></thead><tbody>${c.schedule.slice(0,Math.max(d.bank?d.term:0,d.family?d.familyTerm:0)).map(r=>
+        '<tr><th scope="row">'+r.yr+'</th>'+['principal','interest','bankPay','privatePay','loanInsurance','debt','bankBalance','familyBalance'].map(k=>'<td>'+money(r[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+    </details>`:''}
     <p class="ir-method">${t('warning')}</p>
   </div>`;
 }

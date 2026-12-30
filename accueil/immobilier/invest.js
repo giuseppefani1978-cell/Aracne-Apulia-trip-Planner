@@ -1,8 +1,10 @@
-import {estimate, starting, example, parse, percent, range} from './estimate.js?v=2';
-import {report, formats} from './report.js?v=2';
-import {showGuide} from './diso.js?v=2';
-import {download} from './exports.js?v=2';
-import {wordsFor} from './text.js?v=2';
+import {estimate, starting, example, parse, percent, range} from './estimate.js?v=3';
+import {report, formats} from './report.js?v=3';
+import {showGuide} from './diso.js?v=3';
+import {download} from './exports.js?v=3';
+import {readWorkbook} from './inputs.js?v=3';
+import {createRadar} from './radar.js?v=3';
+import {wordsFor} from './text.js?v=3';
 
 const $ = id => document.getElementById(id);
 const root = $('investir');
@@ -23,7 +25,15 @@ const groups = {
   ]
 };
 let lang, tr, fmt, current='buy', year=0, dirty=false, demo=false, state, invalid=[];
-let guide={};
+let guide={}, releaseFile, radar;
+function clearMessage(){
+  if(releaseFile){releaseFile();releaseFile=null}
+  $('irFeedback').hidden=true;
+  $('irFeedback').replaceChildren();
+}
+function message(text){
+  clearMessage(); $('irFeedback').hidden=false;$('irFeedback').textContent=text;
+}
 const keys = Object.keys(starting);
 const initialString = n => !n?'':String(n).replace('.',lang==='en'?'.':',');
 function unit(key) {
@@ -43,7 +53,7 @@ function localize() {
   const values=Object.fromEntries(keys.map(k=>[k,$(k)?.value]));
   lang=document.documentElement.lang;
   tr=wordsFor(lang);
-  $('irSalento').search='?view=invest&lang='+(lang==='es'?'en':lang);
+  clearMessage();
   fmt=formats(lang);
   root.querySelectorAll('[data-i]').forEach(n=>n.textContent=tr(n.dataset.i));
   root.querySelector('.ir-tabs').setAttribute('aria-label',tr('financial'));
@@ -60,17 +70,21 @@ function localize() {
     const n=values[k];
     $(k).value=n===undefined?initialString(starting[k]):n;
   }
+  if(radar)radar.render();
   calculate();
 }
-function loadValues(values,isSample) {
-  if(dirty && !window.confirm(tr(isSample?'replace':'confirm')))return;
+function loadValues(values,isSample,restoring=false) {
+  if(dirty && !window.confirm(tr(restoring?'restore':isSample?'replace':'confirm')))return false;
+  clearMessage();
   for(const k of keys) $(k).value=initialString(values[k]);
-  guide={};
+  guide={refRent:values.refRent??0,refArea:values.refArea??0};
+  $('projectName').value=values.name||'';
   $('irGuide').replaceChildren();
   demo=isSample;
-  dirty=isSample;
+  dirty=isSample||restoring;
   year=0;
-  go(demo?'dash':'buy');
+  go((demo||restoring)?'dash':'buy');
+  return true;
 }
 function validate(key,active) {
   const input=$(key), value=active?parse(key,input.value):starting[key];
@@ -91,12 +105,19 @@ function calculate() {
   $('group-bankDetails').hidden=!bank;
   $('group-familyDetails').hidden=!family;
   for(const key of keys) data[key]=validate(key,!$(key).closest('fieldset').hidden);
-  Object.assign(data,guide);
+  Object.assign(data,guide,{name:$('projectName').value.trim()});
   state=invalid.length?null:estimate(data);
-  $('irGuide').hidden=current==='dash';
-  if(current!=='dash')showGuide($('irGuide'),lang,data,
-    (key,n)=>{guide[key]=n;dirty=true;calculate()},
-    (key,n)=>{ $(key).value=initialString(n);dirty=true;year=0;calculate() });
+  const editing=current==='buy'||current==='manage';
+  $('irGuide').hidden=!editing;
+  $('irProject').hidden=current==='radar';
+  for(const button of $('irDownloads').querySelectorAll('[data-file]')){
+    button.disabled=invalid.length>0;
+    const label=current==='radar'?'radar'+button.dataset.file:button.dataset.file==='xlsx'?'excelButton':'pdfButton';
+    button.querySelector('span').textContent=tr(label);
+  }
+  if(editing)showGuide($('irGuide'),lang,data,
+    (key,n)=>{clearMessage();guide[key]=n;dirty=true;calculate()},
+    (key,n)=>{clearMessage(); $(key).value=initialString(n);dirty=true;year=0;calculate() });
 
   $('demo').hidden=!demo;
   $('sample').hidden=demo;
@@ -113,12 +134,27 @@ function calculate() {
   const {num,money,t}=fmt;
   const info=(key,parts)=>{$('info-'+key).innerHTML=state?parts.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join(''):''};
   info('funds',[[t('funds'),money(state?.budget)]]);
-  info('bankDetails',[[tr('pmt'),money(state?.pmt)]]);
+  info('bankDetails',[[tr('pmt'),money(state?.pmt)],[t('interest')+' · '+t('yr')+' 1',money(state?.interest)],
+    [t('loanInsurance')+' · '+t('annualPay'),money(state?.loanInsurance)]]);
+  info('familyDetails',[[t('quarterly'),money(state?state.privatePay/4:null)],[t('annualPay'),money(state?.privatePay)]]);
   info('realty',data.grant>state?.total?[[tr('zeroGrant'),'']]:[]);
   info('pv',[[tr('power'),num(state?.pv.kw??0)+' '+tr('kilowatts')],[tr('cost'),money(state?.pv.cost)]]);
   info('rental',[[t('gross'),money(state?.rent)]]);
   info('solar',!data.panelCount?[[tr('missingPV'),'']]:
     !data.yield?[[tr('energyHint'),'']]:[[tr('production'),num(state?.production??0)+' kWh'],[tr('saved'),money(state?.saving)]]);
+  if(current==='radar'){
+    if(!radar)radar=createRadar($('radar'),{
+      language:()=>lang, scenario:()=>state, clearMessage,
+      use:(record)=>{
+        if(dirty&&parse('price',$('price').value)!==record.prix&&!window.confirm(tr('takePrice')))return;
+        $('projectName').value=(record.ville+' · '+record.type).slice(0,70);
+        $('price').value=initialString(record.prix);
+        dirty=true;demo=false;year=0;go('buy');message(tr('priceLoaded'));
+      }
+    });
+    radar.render();
+    return;
+  }
   if(current==='dash') {
     $('irReport').innerHTML=state?report(state,lang,year):'';
     return;
@@ -138,6 +174,11 @@ function calculate() {
   const row=([label,key,value])=>`<div><span>${label}</span><b id="${key}">${money(value)}</b></div>`;
   $('results').innerHTML=`<h2>${buy?tr('summary'):t('yr')+' 1'}</h2>
     ${lines.map(row).join('')}
+    ${buy&&(bank||family)?`<h3>${tr('borrow')}</h3>
+      ${row([t('bankPay'),'firstBank',state?.bankPay])}
+      ${row([t('privatePay'),'firstFamily',state?.privatePay])}
+      ${row([t('loanInsurance'),'firstCover',state?.loanInsurance])}`:''}
+    ${bank||family?row([tr('loanMonth'),'firstAverage',state?state.debt/12:null]):''}
     <div class="ir-meter" aria-hidden="true"><i id="bar" style="width:${Math.min(1,Math.max(0,fraction))*100}%"></i></div>
     <span id="gapText">${mainLabel}</span><strong id="gap">${mainValue}</strong>
     ${buy?row([tr('limit'),'limit',state?.limit]):row([t('month'),'monthly',state?state.flow/12:null])}`;
@@ -145,14 +186,15 @@ function calculate() {
   $('irQuick').innerHTML=`<span>${buy?'CAPEX':'OPEX'} <b>${money(buy?state?.total:state?.opex)}</b></span><span class="${main<0?'ir-deficit':''}">${mainLabel} <b>${mainValue}</b></span>`;
 }
 function go(id) {
+  clearMessage();
   current=id;
   tabs.forEach(b=>{
     const active=b.dataset.tab===id;
     b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
     $(b.dataset.tab).hidden=!active;
   });
-  root.querySelector('.ir-editor').hidden=id==='dash';
-  $('irQuick').hidden=id==='dash';
+  root.querySelector('.ir-editor').hidden=id==='dash'||id==='radar';
+  $('irQuick').hidden=id==='dash'||id==='radar';
   calculate();
   $('tab-'+id).focus({preventScroll:true});
   if(root.getBoundingClientRect().top<0) root.scrollIntoView({block:'start'});
@@ -161,12 +203,19 @@ root.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
   const {tab,open,year:pick}=button.dataset;
-  if(button.dataset.file && state) download(button,state,lang,year);
+  if(button.dataset.file && state) {
+    clearMessage();
+    try{
+      releaseFile=current==='radar'?radar.exportFile(button.dataset.file,$('irFeedback')):
+        download(button,state,lang,current==='dash'?year:0,$('irFeedback'));
+    }catch(error){message(fmt.t('failed'));console.error(error)}
+    return;
+  }
   if(tab||open)go(tab||open);
   if(pick!==undefined) {
     const focused=button.matches(':focus-visible');
     const before=button.getBoundingClientRect().top;
-    year=Number(pick);
+    clearMessage();year=Number(pick);
     calculate();
     const next=root.querySelector('[data-year="'+pick+'"]');
     if(focused)next.focus({preventScroll:true});
@@ -175,10 +224,21 @@ root.addEventListener('click',event=>{
 });
 root.querySelector('.ir-tabs').addEventListener('keydown',e=>{
   const i=tabs.indexOf(e.target);
-  const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+  const n=tabs.length;
+  const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
   if(next!==undefined){e.preventDefault();go(tabs[next].dataset.tab)}
 });
-$('sums').addEventListener('input',()=>{dirty=true;year=0;calculate()});
+$('sums').addEventListener('input',()=>{clearMessage();dirty=true;year=0;calculate()});
+$('projectName').addEventListener('input',()=>{clearMessage();dirty=true;calculate()});
+$('irImport').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try {
+    const data=file.size<=1000000&&readWorkbook(await file.arrayBuffer());
+    if(!data)throw Error();
+    if(loadValues(data,false,true))message(tr('restored'));
+  }catch{message(tr('xlsxError'))}
+};
 $('sums').addEventListener('submit',e=>e.preventDefault());
 $('sums').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('reset').onclick=()=>loadValues(starting,false);

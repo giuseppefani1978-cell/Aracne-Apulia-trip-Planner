@@ -10,7 +10,7 @@ const copy={
   tripText:["Préparez votre itinéraire dans les Pouilles.","Organizza il tuo itinerario in Puglia.","Plan your route through Puglia.","Organiza tu viaje por Apulia."],
   memory:["Jeu de mémoire","Gioco di memoria","Memory game","Juego de memoria"],
   playText:["Survolez le Salento avec Hirundu.","Sorvola il Salento con Hirundu.","Fly over Salento with Hirundu.","Sobrevuela el Salento con Hirundu."],
-  investText:["Estimez votre projet immobilier.","Calcola il budget per la casa.","Set your property budget.","Calcula tu presupuesto inmobiliario."],
+  investText:["Comparez les biens et simulez votre achat.","Calcola il budget per la casa.","Set your property budget.","Calcula tu presupuesto inmobiliario."],
   visit:['Visiter','Visitare','Visit','Visitar'],play:['Jouer','Giocare','Play','Jugar'],invest:['Investir','Investire','Invest','Invertir'],
   explore:["Jouer aussi au jeu des paires du Salento","Gioca anche al memory del Salento","Try the Salento matching game","Prueba el juego de parejas del Salento"],
   gameTitle:['Les secrets du Salento','I segreti del Salento','Secrets of Salento','Los secretos del Salento'],
@@ -22,9 +22,7 @@ const copy={
   card:['Carte','Carta','Card','Carta'],
   tip:['Chaque paire révèle une histoire. Touchez une paire retrouvée pour la relire.','Ogni coppia svela una storia. Tocca una coppia trovata per rileggerla.','Every pair reveals a story. Tap a matching pair again to reread it.','Cada pareja revela una historia. Toca una pareja encontrada para volver a leerla.'],
   win:['Bravo ! Les six lieux sont à vous.','Hai scoperto tutti e sei i luoghi!','You’ve discovered all six places!','¡Has descubierto los seis lugares!'],
-  privacy:['Calcul sur cet appareil, sans envoi ni sauvegarde des montants.','Calcolo su questo dispositivo. Gli importi non vengono inviati o salvati.','Calculated on this device. Amounts are not sent or saved.','Cálculo en este dispositivo. Los importes no se envían ni guardan.'],
-  more:['Ouvrir Salento sur invitation','Apri Salento su invito','Open Salento with an invitation','Abrir Salento con invitación'],
-  guest:['Pour enregistrer ce calcul, téléchargez son Excel dans le tableau de bord. Dans Salento, choisissez « Reprendre un Excel de My Apulia Trip ». Aucun transfert automatique.','Scarica il file Excel dal riepilogo. In Salento scegli « Riprendi un Excel di My Apulia Trip ». Nessun trasferimento automatico.','Download the workbook from the dashboard. In Salento choose “Resume a My Apulia Trip workbook”. Nothing is transferred automatically.','Descarga el Excel del resumen. En Salento selecciona “Resume a My Apulia Trip workbook”. No hay transferencia automática.'],
+  privacy:['Calculs sur cet appareil. Conservez l’Excel original pour rouvrir votre simulation. Les annonces ajoutées au radar restent dans ce navigateur.','Calcoli sul dispositivo. Conserva il file Excel originale per riaprire la simulazione. Gli annunci aggiunti restano in questo browser.','Calculated on your device. Keep the original workbook to reopen the project. Listings you add stay in this browser.','Cálculos en este dispositivo. Conserva el Excel original para reabrir el proyecto. Los anuncios añadidos quedan en este navegador.'],
   ads:['Voir les annonces','Cerca annunci','Find listings','Ver anuncios'],region:['Pouilles','Puglia','Puglia','Apulia']
 };
 const places=[
